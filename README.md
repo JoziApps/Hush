@@ -1,5 +1,10 @@
 # Hush
-Anonymous confessions (18+).
+
+**Say it. Let it go.**
+
+Hush is an 18+ anonymous confession app for sharing thoughts, curiosities, relationship experiences, and fantasies without revealing an identity.
+
+Users can submit confessions by category, browse and search posts, react with likes and emojis, save favorites, comment anonymously, and share stories.
 
 ## Put it on GitHub
 1. Sign in at github.com, tap **+**, **New repository**, name it `hush`.

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><title>Hush: anonymous confessions</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><meta name="description" content="Hush is an adult-only anonymous confession app for sharing thoughts, curiosities, relationship experiences, and fantasies."><title>Hush — Say it. Let it go.</title>
 <style>
 :root{--bg:#fff;--fg:#14101c;--mut:#6b6478;--line:#e8e4ee;--acc:#7b3ff2;--hot:#e0336f}
 @media(prefers-color-scheme:dark){:root{--bg:#100c17;--fg:#eeeaf5;--mut:#9b93ab;--line:#2b2437;--acc:#a276ff}}
@@ -13,7 +13,7 @@ nav button{display:block;border:0;font-size:19px;margin:4px 0}.on{font-weight:80
 @keyframes float{50%{transform:translateY(-4px) rotate(-6deg)}}@keyframes blink{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.logo *{animation:none!important}}
 .bar,article{padding:12px 16px;border-bottom:1px solid var(--line)}textarea,.wide{width:100%}textarea{border-radius:12px;resize:vertical;margin-bottom:8px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.intro h1{font-size:22px;margin:0 0 2px}.intro p{margin:0;max-width:520px}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .mut{color:var(--mut);font-size:13px}.row button{font-size:13px;border:0;padding:5px 8px}.liked{color:var(--hot);font-weight:700}
 dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;max-width:340px;text-align:center}dialog::backdrop{background:#000d}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none}nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px;z-index:2}nav button{font-size:14px;padding:7px}nav .logo{display:none}main{border:0}}
@@ -23,6 +23,7 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 <div class="app">
 <nav></nav>
 <main><div class="logo bar"></div>
+<div class="bar intro"><h1>Say it. Let it go.</h1><p class="mut">Share your confessions anonymously—without names or identifying details.</p></div>
 <div class="bar"><input id="q" class="wide" placeholder="Search confessions" aria-label="Search"><div class="row" style="margin-top:8px"><select id="cat" aria-label="Category"></select><select id="sort" aria-label="Sort"><option>Newest</option><option>Most liked</option></select></div></div>
 <form class="bar" id="form"><textarea id="text" rows="3" maxlength="1000" required placeholder="Confess anonymously. No names or identifying details." aria-label="Your confession"></textarea><div class="row"><select id="pcat" aria-label="Post category"></select><span id="emo"></span><button class="pri">Submit for review</button></div></form>
 <div id="feed"></div></main>
