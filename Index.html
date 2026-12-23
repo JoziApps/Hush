@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><title>Hush: anonymous confessions</title>
+<style>
+:root{--bg:#fff;--fg:#14101c;--mut:#6b6478;--line:#e8e4ee;--acc:#7b3ff2;--hot:#e0336f}
+@media(prefers-color-scheme:dark){:root{--bg:#100c17;--fg:#eeeaf5;--mut:#9b93ab;--line:#2b2437;--acc:#a276ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:220px minmax(0,600px) 270px;justify-content:center}
+nav,aside{position:sticky;top:0;height:100vh;padding:14px;overflow:auto}main{border-inline:1px solid var(--line);min-height:100vh;padding-bottom:70px}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:20px;padding:7px 13px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--acc)}.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+nav button{display:block;border:0;font-size:19px;margin:4px 0}.on{font-weight:800;color:var(--acc)}
+.logo{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:900}
+.logo svg{width:38px;animation:float 3s ease-in-out infinite}.logo circle{animation:blink 3s infinite}
+@keyframes float{50%{transform:translateY(-4px) rotate(-6deg)}}@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.logo *{animation:none!important}}
+.bar,article{padding:12px 16px;border-bottom:1px solid var(--line)}textarea,.wide{width:100%}textarea{border-radius:12px;resize:vertical;margin-bottom:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.mut{color:var(--mut);font-size:13px}.row button{font-size:13px;border:0;padding:5px 8px}.liked{color:var(--hot);font-weight:700}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;max-width:340px;text-align:center}dialog::backdrop{background:#000d}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none}nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px;z-index:2}nav button{font-size:14px;padding:7px}nav .logo{display:none}main{border:0}}
+@media(min-width:901px){main>.logo{display:none}}
+</style></head><body>
+<dialog id="gate"><h2>Adults only</h2><p>This site has adult confessions. Are you 18 or older?</p><button class="pri" id="yes">I’m 18 or older</button> <button id="no">Leave</button></dialog>
+<div class="app">
+<nav></nav>
+<main><div class="logo bar"></div>
+<div class="bar"><input id="q" class="wide" placeholder="Search confessions" aria-label="Search"><div class="row" style="margin-top:8px"><select id="cat" aria-label="Category"></select><select id="sort" aria-label="Sort"><option>Newest</option><option>Most liked</option></select></div></div>
+<form class="bar" id="form"><textarea id="text" rows="3" maxlength="1000" required placeholder="Confess anonymously. No names or identifying details." aria-label="Your confession"></textarea><div class="row"><select id="pcat" aria-label="Post category"></select><span id="emo"></span><button class="pri">Submit for review</button></div></form>
+<div id="feed"></div></main>
+<aside><h3>Communities</h3><div id="subs"></div><p class="mut">Links open on Reddit. Nothing is copied here.</p><p class="mut">Demo: posts are saved only in this browser.</p></aside>
+</div>
+<script>
+const $=s=>document.querySelector(s),CATS=['Curiosity','Relationships','First time','Fantasy','Other'],EMO=['😳','🔥','😂','❤️','🙈'];
+const SUBS=[['peggingonfessions','Pegging confessions']];
+const KEY='hush-v1';let posts,me='',view='Home',open=null;
+try{posts=JSON.parse(localStorage.getItem(KEY));me=localStorage.getItem('hush-name')||''}catch{}
+posts=posts||[{id:1,t:'Sample: I finally told my partner what I was curious about, and we just talked. Such a relief.',c:'Relationships',by:'Anonymous',ts:Date.now(),likes:3,ok:true,com:[]}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(posts))}catch{}};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
+const logo='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#7b3ff2" d="M6 5h28a5 5 0 015 5v16a5 5 0 01-5 5H18l-10 8v-8H6a5 5 0 01-5-5V10a5 5 0 015-5z"/><g fill="#fff"><circle cx="12" cy="18" r="3"/><circle cx="20" cy="18" r="3"/><circle cx="28" cy="18" r="3"/></g></svg><span>hush</span>';
+function navDraw(){const n=$('nav');n.innerHTML='<div class="logo">'+logo+'</div>';['Home','Saved','Communities','Review'].forEach(v=>n.append(btn(v,()=>{view=v;navDraw();draw()},view===v?'on':'')));n.append(btn(me?'Sign out':'Sign up',()=>{me=me?'':(prompt('Pick a nickname (not your real name)')||'').trim().slice(0,20);try{localStorage.setItem('hush-name',me)}catch{}navDraw()}))}
+function subList(box){SUBS.forEach(([s,d])=>{const a=el('a','r/'+s);a.href='https://www.reddit.com/r/'+s+'/';a.target='_blank';a.rel='noopener';a.style.color='var(--acc)';const w=el('p');w.append(a,el('div',d,'mut'));box.append(w)})}
+function card(p){const a=el('article');a.append(el('b',p.by),el('span',' in '+p.c+', '+new Date(p.ts).toLocaleDateString(),'mut'),el('p',p.t));const r=el('div','','row');
+if(view==='Review'){r.append(btn('Approve',()=>{p.ok=true;p.flag=false;save();draw()},'pri'),btn('Delete',()=>{posts=posts.filter(x=>x!==p);save();draw()}));a.append(r);return a}
+r.append(btn('💬 '+p.com.length,()=>{open=open===p.id?null:p.id;draw()}),btn('♥ '+p.likes,()=>{p.liked=!p.liked;p.likes+=p.liked?1:-1;save();draw()},p.liked?'liked':''));
+EMO.forEach(e=>r.append(btn(e+' '+((p.r||{})[e]||''),()=>{p.r=p.r||{};p.mine=p.mine||{};p.mine[e]=!p.mine[e];p.r[e]=(p.r[e]||0)+(p.mine[e]?1:-1);save();draw()},p.mine&&p.mine[e]?'on':'')));
+r.append(btn(p.saved?'Saved':'Save',()=>{p.saved=!p.saved;save();draw()}),btn('Share',async e=>{try{if(navigator.share)await navigator.share({text:p.t,url:location.href});else{await navigator.clipboard.writeText(p.t+' '+location.href);e.target.textContent='Copied'}}catch{}}),btn('Report',()=>{p.ok=false;p.flag=true;save();draw()}));a.append(r);
+if(open===p.id){p.com.forEach(c=>a.append(el('p',c.by+': '+c.t)));const f=el('form','','row'),i=el('input');i.placeholder='Write a comment';i.required=true;i.maxLength=300;f.append(i,el('button','Reply','pri'));f.onsubmit=ev=>{ev.preventDefault();p.com.push({by:me||'Anonymous',t:i.value});save();draw()};a.append(f)}return a}
+function draw(){const F=$('#feed');F.innerHTML='';$('#form').hidden=view!=='Home';if(view==='Communities'){const b=el('div','','bar');subList(b);F.append(b);return}
+const q=$('#q').value.toLowerCase(),c=$('#cat').value;let l=posts.filter(p=>(view==='Review'?!p.ok:p.ok&&(view!=='Saved'||p.saved))&&(c==='All categories'||p.c===c)&&p.t.toLowerCase().includes(q));
+l.sort((a,b)=>$('#sort').value==='Most liked'?b.likes-a.likes:b.ts-a.ts);l.forEach(p=>F.append(card(p)));
+if(!l.length)F.append(el('p',view==='Review'?'Nothing is waiting for review.':'No confessions here yet. Write one from Home, then approve it in Review.','bar mut'))}
+['All categories',...CATS].forEach(c=>$('#cat').add(new Option(c)));CATS.forEach(c=>$('#pcat').add(new Option(c)));
+EMO.forEach(e=>$('#emo').append(btn(e,()=>{$('#text').value+=e})));
+$('#form').onsubmit=e=>{e.preventDefault();const t=$('#text').value.trim();if(!t)return;posts.push({id:Date.now(),t,c:$('#pcat').value,by:me||'Anonymous',ts:Date.now(),likes:0,ok:false,com:[]});save();$('#text').value='';view='Review';navDraw();draw()};
+['q','cat','sort'].forEach(i=>$('#'+i).oninput=draw);
+$('#gate').oncancel=e=>e.preventDefault();$('#yes').onclick=()=>{$('#gate').close();try{sessionStorage.setItem('adult',1)}catch{}};$('#no').onclick=()=>location.href='https://www.google.com';
+let adult;try{adult=sessionStorage.getItem('adult')}catch{}if(!adult)$('#gate').showModal();
+subList($('#subs'));navDraw();document.querySelector('main>.logo').innerHTML=logo;draw();
+</script></body></html>
